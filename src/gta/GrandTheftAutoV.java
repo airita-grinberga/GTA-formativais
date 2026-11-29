@@ -6,9 +6,15 @@ import java.util.ArrayList;
 import javax.swing.*;
 
 public class GrandTheftAutoV {
+	
+	static void GameActions() {
+		
+	}
 
 	public static void main(String[] args) {
 		String choice, fName = "users.ser";
+		String p1, p2, uname;
+		boolean f = false;
 		String[] actions = {"Dzēst lietotāju", "Apturēt"};
 		ArrayList<User> userList = new ArrayList<User>();
 		User person = null;
@@ -30,8 +36,6 @@ public class GrandTheftAutoV {
 					// Admin.DarbibasIzvele(fName);
 				} else if(user == 1) {
 					//Lietotājs reģistrē jaunu kontu
-					String p1, p2, uname;
-					boolean f = false;
 					person = new User();
 					
 					do {
@@ -83,8 +87,43 @@ public class GrandTheftAutoV {
 					userList.add(person);
 					person.setId(userList.indexOf(person));
 					
+					GameActions();
+					
 				} else {
 					// Lietotājs pieslēdzas sistēmai ar savu username un paroli
+					do {
+						f = false;
+						//Lauks lietotājvārda un paroles ievadei
+						JPanel panel = new JPanel(new BorderLayout(5, 5));
+					    JPanel label = new JPanel(new GridLayout(0, 1, 2, 2));
+					    label.add(new JLabel("Lietotājvārds:", SwingConstants.RIGHT));
+					    label.add(new JLabel("Parole:", SwingConstants.RIGHT));
+					    panel.add(label, BorderLayout.WEST);
+
+					    JPanel controls = new JPanel(new GridLayout(0, 1, 2, 2));
+					    JTextField username = new JTextField();
+					    controls.add(username);
+					    JPasswordField password = new JPasswordField();
+					    controls.add(password);
+					    panel.add(controls, BorderLayout.CENTER);
+
+					    JOptionPane.showMessageDialog(null, panel, "Pieslēgšanās", JOptionPane.QUESTION_MESSAGE);
+					    
+					    p1 = new String(password.getPassword());
+					    uname = new String(username.getText());
+					    
+					    for(int i=0; i<userList.size(); i++) 
+					    	if(userList.get(i).getUsername().equals(uname) && userList.get(i).getPassword().equals(p1))
+					    		f = true;
+					    
+					    if(f == false) 
+					    	JOptionPane.showMessageDialog(null, "Lietotājvārds un/vai parole nepareizi!", 
+					    			"Brīdinājums", JOptionPane.WARNING_MESSAGE);
+					    
+					    
+					} while(f == false);
+					
+					GameActions();
 				}
 				
 				// Lietotāju datu serializācija
