@@ -1,14 +1,16 @@
 package gta;
 
 import java.io.*;
+import java.util.ArrayList;
+
 import javax.swing.JOptionPane;
 
 public class Serialization {
-	static void Serialize(User[] userArray, String fName) {
+	static void Serialize(ArrayList<User> userList, String fName) {
 		try {
 			FileOutputStream fos = new FileOutputStream(fName);
 			ObjectOutputStream oos = new ObjectOutputStream(fos);
-			oos.writeObject(userArray);
+			oos.writeObject(userList);
 			oos.close();
 		} catch(FileNotFoundException e) {
 			JOptionPane.showMessageDialog(null, "Netika atrasts fails!", 
@@ -19,12 +21,12 @@ public class Serialization {
 		}
 	}
 	
-	static User[] Deserialize(String fName) {
-		User[] userArray = new User[100];
+	static ArrayList<User> Deserialize(String fName) {
+		ArrayList<User> userList = new ArrayList<User>();
 		try {
 			FileInputStream fis = new FileInputStream(fName);
 			ObjectInputStream ois = new ObjectInputStream(fis);
-			userArray = (User[]) ois.readObject();
+			userList = (ArrayList<User>) ois.readObject();
 			ois.close();
 		} catch(IOException io) {
 			JOptionPane.showMessageDialog(null, "Kļūda nolasot datus!", 
@@ -34,6 +36,6 @@ public class Serialization {
 					"Kļūda", JOptionPane.ERROR_MESSAGE);
 		}
 		
-		return userArray;
+		return userList;
 	}
 }

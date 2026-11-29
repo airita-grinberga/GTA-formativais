@@ -7,7 +7,6 @@ public class User implements Serializable {
 	
 	//Atribūti
 	private String username, password;
-	private static int counter = 0;
 	private int id;
 	
 	public User() {}
@@ -34,8 +33,8 @@ public class User implements Serializable {
 		this.password = password;
 	}
 	
-	public void setId() {
-		id = counter++;
+	public void setId(int id) {
+		this.id = id;
 	}
 	
 	
