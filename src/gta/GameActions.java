@@ -1,0 +1,125 @@
+package gta;
+
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.util.ArrayList;
+import javax.swing.*;
+
+/** Spēles logs: izvēlas varoni no saraksta, redz datus un izpilda darbības. */
+public class GameActions {
+
+    private final User user;
+    private final ArrayList<User> users;
+    private final String fileName;
+
+    private CharacterTemplate current;
+
+    private final JComboBox<String> combo = new JComboBox<>(
+            new String[] { "Izvēlies varoni...", "Franklins", "Maikls", "Trevors" });
+    private final JLabel stats = new JLabel(" ");
+    private final JLabel message = new JLabel(" ");
+    private final JButton robBtn = new JButton("Aplaupīt veikalu");
+    private final JButton shoeBtn = new JButton("Aizbraukt uz kurpju veikalu");
+    private final JButton ibuBtn = new JButton("Iedzert ibumetīnu");
+    private final JButton specialBtn = new JButton("-");
+
+    private GameActions(User user, ArrayList<User> users, String fileName) {
+        this.user = user;
+        this.users = users;
+        this.fileName = fileName;
+        build();
+    }
+
+    /** Šo izsauc no GrandTheftAutoV pēc veiksmīgas pieslēgšanās. */
+    public static void open(User user, ArrayList<User> users, String fileName) {
+        SwingUtilities.invokeLater(() -> new GameActions(user, users, fileName));
+    }
+
+    private void build() {
+        JFrame frame = new JFrame("GTA V - " + user.getUsername());
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JPanel top = new JPanel(new BorderLayout(5, 5));
+        top.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
+        top.add(new JLabel("Varonis:"), BorderLayout.WEST);
+        top.add(combo, BorderLayout.CENTER);
+
+        JPanel center = new JPanel(new BorderLayout());
+        center.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        center.add(stats, BorderLayout.CENTER);
+        center.add(message, BorderLayout.SOUTH);
+
+        JPanel buttons = new JPanel(new GridLayout(4, 1, 5, 5));
+        buttons.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
+        buttons.add(robBtn);
+        buttons.add(shoeBtn);
+        buttons.add(ibuBtn);
+        buttons.add(specialBtn);
+
+        frame.add(top, BorderLayout.NORTH);
+        frame.add(center, BorderLayout.CENTER);
+        frame.add(buttons, BorderLayout.SOUTH);
+
+        combo.addActionListener(e -> selectCharacter());
+        robBtn.addActionListener(e -> act(current.robStore()));
+        shoeBtn.addActionListener(e -> act(current.driveToShoeStore()));
+        ibuBtn.addActionListener(e -> act(current.takeIbuprofen()));
+        specialBtn.addActionListener(e -> act(current.useSpecialAction()));
+
+        setButtonsEnabled(false);
+        frame.setSize(480, 420);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
+
+    private void selectCharacter() {
+        switch (combo.getSelectedIndex()) {
+            case 1 -> current = user.getFranklins();
+            case 2 -> current = user.getMaikls();
+            case 3 -> current = user.getTrevors();
+            default -> current = null;
+        }
+        if (current == null) {
+            setButtonsEnabled(false);
+            stats.setText(" ");
+            message.setText(" ");
+            return;
+        }
+        specialBtn.setText(current.getSpecialActionName());
+        setButtonsEnabled(true);
+        message.setText(" ");
+        refresh();
+    }
+
+    private void act(String result) {
+        message.setText("<html>" + result + "</html>");
+        Serialization.Serialize(users, fileName); // saglabā uzreiz, lai dati nepazustu
+        refresh();
+    }
+
+    private void refresh() {
+        CharacterTemplate c = current;
+        stats.setText("<html><table cellpadding='2'>"
+                + row("Nauda", c.getMoney() + "$")
+                + row("Veselība", c.getHealth() + " / 100")
+                + row("Nogalināti", String.valueOf(c.getKills()))
+                + row("Nobraukti km", String.valueOf(c.getKmDriven()))
+                + "<tr><td colspan='2'><hr></td></tr>"
+                + row("Veikali aplaupīti", c.getRobStoreCount() + " x")
+                + row("Kurpju veikalā", c.getShoeStoreCount() + " x")
+                + row("Ibumetīns iedzerts", c.getIbuprofenCount() + " x")
+                + row("Unikālā darbība", c.getSpecialCount() + " x")
+                + "</table></html>");
+    }
+
+    private static String row(String label, String value) {
+        return "<tr><td>" + label + ":</td><td><b>" + value + "</b></td></tr>";
+    }
+
+    private void setButtonsEnabled(boolean on) {
+        robBtn.setEnabled(on);
+        shoeBtn.setEnabled(on);
+        ibuBtn.setEnabled(on);
+        specialBtn.setEnabled(on);
+    }
+}

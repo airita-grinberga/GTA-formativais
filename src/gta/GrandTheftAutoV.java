@@ -7,10 +7,6 @@ import javax.swing.*;
 
 public class GrandTheftAutoV {
 	
-	static void GameActions() {
-		
-	}
-
 	public static void main(String[] args) {
 		String choice, fName = "users.ser";
 		String p1, p2, uname;
@@ -87,7 +83,8 @@ public class GrandTheftAutoV {
 					userList.add(person);
 					person.setId(userList.indexOf(person));
 					
-					GameActions();
+					Serialization.Serialize(userList, fName);
+					GameActions.open(person, userList, fName);
 					
 				} else {
 					// Lietotājs pieslēdzas sistēmai ar savu username un paroli
@@ -113,8 +110,10 @@ public class GrandTheftAutoV {
 					    uname = new String(username.getText());
 					    
 					    for(int i=0; i<userList.size(); i++) 
-					    	if(userList.get(i).getUsername().equals(uname) && userList.get(i).getPassword().equals(p1))
+					    	if(userList.get(i).getUsername().equals(uname) && userList.get(i).getPassword().equals(p1)) {
 					    		f = true;
+					    		person = userList.get(i);
+					    	}
 					    
 					    if(f == false) 
 					    	JOptionPane.showMessageDialog(null, "Lietotājvārds un/vai parole nepareizi!", 
@@ -123,7 +122,7 @@ public class GrandTheftAutoV {
 					    
 					} while(f == false);
 					
-					GameActions();
+					GameActions.open(person, userList, fName);
 				}
 				
 				// Lietotāju datu serializācija

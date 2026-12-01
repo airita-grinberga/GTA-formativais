@@ -8,6 +8,11 @@ public class User implements Serializable {
 	//Atribūti
 	private String username, password;
 	private int id;
+
+	// Katram lietotājam savi varoņi (tiek serializēti kopā ar User)
+	private Franklins franklins;
+	private Maikls maikls;
+	private Trevors trevors;
 	
 	public User() {}
 	
@@ -36,6 +41,20 @@ public class User implements Serializable {
 	public void setId(int id) {
 		this.id = id;
 	}
-	
-	
+
+	// Varoņi (izveidojas pirmajā pieprasījumā, tāpēc vecie lietotāji no users.ser arī strādā)
+	public Franklins getFranklins() {
+		if (franklins == null) franklins = new Franklins();
+		return franklins;
+	}
+
+	public Maikls getMaikls() {
+		if (maikls == null) maikls = new Maikls();
+		return maikls;
+	}
+
+	public Trevors getTrevors() {
+		if (trevors == null) trevors = new Trevors();
+		return trevors;
+	}
 }
