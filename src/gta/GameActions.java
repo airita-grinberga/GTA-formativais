@@ -22,6 +22,8 @@ public class GameActions {
     private final JButton shoeBtn = new JButton("Aizbraukt uz kurpju veikalu");
     private final JButton ibuBtn = new JButton("Iedzert ibumetīnu");
     private final JButton specialBtn = new JButton("-");
+    private final JButton logoutBtn = new JButton("Atslēgties");
+    private JFrame frame;
 
     private GameActions(User user, ArrayList<User> users, String fileName) {
         this.user = user;
@@ -36,7 +38,7 @@ public class GameActions {
     }
 
     private void build() {
-        JFrame frame = new JFrame("GTA V - " + user.getUsername());
+        frame = new JFrame("GTA V - " + user.getUsername());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JPanel top = new JPanel(new BorderLayout(5, 5));
@@ -49,12 +51,13 @@ public class GameActions {
         center.add(stats, BorderLayout.CENTER);
         center.add(message, BorderLayout.SOUTH);
 
-        JPanel buttons = new JPanel(new GridLayout(4, 1, 5, 5));
+        JPanel buttons = new JPanel(new GridLayout(5, 1, 5, 5));
         buttons.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
         buttons.add(robBtn);
         buttons.add(shoeBtn);
         buttons.add(ibuBtn);
         buttons.add(specialBtn);
+        buttons.add(logoutBtn);
 
         frame.add(top, BorderLayout.NORTH);
         frame.add(center, BorderLayout.CENTER);
@@ -66,10 +69,19 @@ public class GameActions {
         ibuBtn.addActionListener(e -> act(current.takeIbuprofen()));
         specialBtn.addActionListener(e -> act(current.useSpecialAction()));
 
+        logoutBtn.addActionListener(e -> logout());
+
         setButtonsEnabled(false);
-        frame.setSize(480, 420);
+        frame.setSize(480, 480);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+    }
+
+    /** Saglabā datus, aizver spēles logu un atgriežas sākuma izvēlnē. */
+    private void logout() {
+        Serialization.Serialize(users, fileName);
+        frame.dispose();
+        SwingUtilities.invokeLater(() -> GrandTheftAutoV.main(new String[0]));
     }
 
     private void selectCharacter() {
@@ -108,7 +120,7 @@ public class GameActions {
                 + row("Veikali aplaupīti", c.getRobStoreCount() + " x")
                 + row("Kurpju veikalā", c.getShoeStoreCount() + " x")
                 + row("Ibumetīns iedzerts", c.getIbuprofenCount() + " x")
-                + row("Unikālā darbība", c.getSpecialCount() + " x")
+                + row(c.getSpecialCountLabel(), c.getSpecialCount() + " x")
                 + "</table></html>");
     }
 

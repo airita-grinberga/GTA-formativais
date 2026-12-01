@@ -25,7 +25,6 @@ public abstract class CharacterTemplate implements Serializable {
     private int robStoreCount;
     private int shoeStoreCount;
     private int ibuprofenCount;
-    private int specialCount;
 
     protected CharacterTemplate(String name, int startMoney, int startHealth) {
         this.name = name;
@@ -42,13 +41,11 @@ public abstract class CharacterTemplate implements Serializable {
     public int getRobStoreCount()    { return robStoreCount; }
     public int getShoeStoreCount()   { return shoeStoreCount; }
     public int getIbuprofenCount()   { return ibuprofenCount; }
-    public int getSpecialCount()     { return specialCount; }
 
     // ---------- aizsargātie palīgi (pieejami tikai apakšklasēm) ----------
     protected void addMoney(int amount)  { money += amount; }
     protected void addKills(int amount)  { kills += amount; }
     protected void addKm(int amount)     { kmDriven += amount; }
-    protected void countSpecial()        { specialCount++; }
 
     /**
      * Maina veselību (0-100). Ja veselība nokrīt līdz 0, nauda tiek zaudēta,
@@ -118,4 +115,8 @@ public abstract class CharacterTemplate implements Serializable {
     // ---------- UNIKĀLĀ darbība: katrs varonis to realizē savādāk ----------
     public abstract String getSpecialActionName();
     public abstract String useSpecialAction();
+
+    // Katram varonim ir SAVS unikālās darbības skaitītājs (savs nosaukums un savs lauks)
+    public abstract String getSpecialCountLabel();
+    public abstract int getSpecialCount();
 }
