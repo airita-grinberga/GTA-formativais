@@ -3,6 +3,8 @@ package gta;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
+
 import javax.swing.*;
 
 /** Spēles logs: izvēlas varoni no saraksta, redz datus un izpilda darbības. */
@@ -25,6 +27,8 @@ public class GameActions {
     private final JButton logoutBtn = new JButton("Atslēgties");
     private JFrame frame;
 
+    private final CountDownLatch logoutLatch = new CountDownLatch(1);
+    
     private GameActions(User user, ArrayList<User> users, String fileName) {
         this.user = user;
         this.users = users;
@@ -34,7 +38,12 @@ public class GameActions {
 
     /** Šo izsauc no GrandTheftAutoV pēc veiksmīgas pieslēgšanās. */
     public static void open(User user, ArrayList<User> users, String fileName) {
-        SwingUtilities.invokeLater(() -> new GameActions(user, users, fileName));
+    	try {
+        GameActions game = new GameActions(user, users, fileName);
+        game.logoutLatch.await();
+    	}catch(InterruptedException e) {
+    		Thread.currentThread().interrupt();
+    	}
     }
 
     private void build() {
@@ -81,7 +90,7 @@ public class GameActions {
     private void logout() {
         Serialization.Serialize(users, fileName);
         frame.dispose();
-        SwingUtilities.invokeLater(() -> GrandTheftAutoV.main(new String[0]));
+        logoutLatch.countDown();
     }
 
     private void selectCharacter() {
