@@ -1,6 +1,7 @@
 package gta;
 
 import java.io.Serializable;
+import java.util.Random;
 
 /**
  * Varoņa šablons. Satur visu, kas kopīgs visiem varoņiem.
@@ -11,6 +12,7 @@ public abstract class CharacterTemplate implements Serializable {
     private static final long serialVersionUID = 1L;
 
     public static final int MAX_HEALTH = 100;
+    private static final Random RANDOM = new Random(); // static => netiek serializēts
 
     // ENKAPSULĀCIJA: visi dati ir private, ārpus klases tos var mainīt tikai ar metodēm
     private final String name;
@@ -48,53 +50,69 @@ public abstract class CharacterTemplate implements Serializable {
     protected void addKm(int amount)     { kmDriven += amount; }
     protected void countSpecial()        { specialCount++; }
 
-    /** Maina veselību (0-100). Ja veselība nokrīt līdz 0, nauda tiek zaudēta. */
-    protected void changeHealth(int delta) {
-        int before = health;
+    /**
+     * Maina veselību (0-100). Ja veselība nokrīt līdz 0, nauda tiek zaudēta,
+     * bet veselība atgriežas uz 100. Atgriež true, ja varonis "nomira".
+     */
+    protected boolean changeHealth(int delta) {
         health = Math.max(0, Math.min(MAX_HEALTH, health + delta));
-        if (before > 0 && health == 0) {
+        if (health == 0) {
             money = 0;
+            health = MAX_HEALTH;
+            return true;
         }
+        return false;
     }
 
-    /** Pārrakstāms: cik naudas dod veikala aplaupīšana. */
+    /** Nejaušs skaitlis no min līdz max (abi ieskaitot). */
+    protected static int between(int min, int max) {
+        return RANDOM.nextInt(max - min + 1) + min;
+    }
+
+    /** Pārrakstāms: vidējā summa, ko dod veikala aplaupīšana (tiek vēl nejauši mainīta ±20%). */
     protected int storeLoot() { return 200; }
 
     // ---------- KOPĪGĀS metodes ----------
     public String robStore() {
-        int loot = storeLoot();
+        int base = storeLoot();
+        int loot = between(base * 8 / 10, base * 12 / 10);
+        int damage = between(10, 20);
+        int newKills = between(1, 2);
         addMoney(loot);
-        addKills(1);
-        changeHealth(-15);
+        addKills(newKills);
+        boolean died = changeHealth(-damage);
         robStoreCount++;
-        String msg = name + " aplaupīja veikalu: +" + loot + "$, -15 veselība, +1 nogalināts.";
-        if (health == 0) msg += " Veselība sasniedza 0 - visa nauda zaudēta!";
+        String msg = name + " aplaupīja veikalu: +" + loot + "$, -" + damage
+                + " veselība, +" + newKills + " nogalināti.";
+        if (died) msg += " Veselība sasniedza 0 - visa nauda zaudēta, veselība atjaunota uz 100!";
         return msg;
     }
 
     public String driveToShoeStore() {
-        final int cost = 80;
+        int cost = between(70, 90);
         if (money < cost) {
             return "Nepietiek naudas (vajag " + cost + "$).";
         }
+        int km = between(3, 7);
         money -= cost;
-        addKm(5);
+        addKm(km);
         shoeStoreCount++;
-        return name + " aizbrauca uz kurpju veikalu: -" + cost + "$, +5 km.";
+        return name + " aizbrauca uz kurpju veikalu: -" + cost + "$, +" + km + " km.";
     }
 
     public String takeIbuprofen() {
-        final int cost = 20;
         if (health >= MAX_HEALTH) {
             return "Veselība jau ir pilna.";
         }
+        int cost = between(15, 25);
         if (money < cost) {
             return "Nepietiek naudas (vajag " + cost + "$).";
         }
+        int heal = between(20, 30);
         money -= cost;
-        changeHealth(25);
+        changeHealth(heal);
         ibuprofenCount++;
-        return name + " iedzēra ibumetīnu: -" + cost + "$, +25 veselība.";
+        return name + " iedzēra ibumetīnu: -" + cost + "$, +" + heal + " veselība.";
     }
 
     // ---------- UNIKĀLĀ darbība: katrs varonis to realizē savādāk ----------

@@ -14,8 +14,9 @@ public class Maikls extends CharacterTemplate {
 
     @Override
     public String useSpecialAction() {
-        addMoney(10000);
+        int money = between(8000, 12000);
+        addMoney(money);
         countSpecial();
-        return "Maikls aplaupīja banku: +10000$.";
+        return "Maikls aplaupīja banku: +" + money + "$.";
     }
 }

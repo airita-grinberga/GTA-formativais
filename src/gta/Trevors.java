@@ -20,8 +20,9 @@ public class Trevors extends CharacterTemplate {
 
     @Override
     public String useSpecialAction() {
-        addKills(25);
+        int kills = between(15, 35);
+        addKills(kills);
         countSpecial();
-        return "Trevors zaudēja kontroli: +25 nogalināti.";
+        return "Trevors zaudēja kontroli: +" + kills + " nogalināti.";
     }
 }

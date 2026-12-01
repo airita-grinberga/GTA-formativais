@@ -14,9 +14,11 @@ public class Franklins extends CharacterTemplate {
 
     @Override
     public String useSpecialAction() {
-        addMoney(1500);
-        addKm(30);
+        int money = between(1200, 1800);
+        int km = between(20, 40);
+        addMoney(money);
+        addKm(km);
         countSpecial();
-        return "Franklins uzvarēja ielu sacensībās: +1500$, +30 km.";
+        return "Franklins uzvarēja ielu sacensībās: +" + money + "$, +" + km + " km.";
     }
 }
