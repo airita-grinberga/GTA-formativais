@@ -27,9 +27,15 @@ public class Franklins extends CharacterTemplate {
     public String useSpecialAction() {
         int money = between(1200, 1800);
         int km = between(20, 40);
+        int damage = applyWantedDamage(between(5, 12));
         addMoney(money);
         addKm(km);
         racesWon++;
-        return "Franklins uzvarēja ielu sacensībās: +" + money + "$, +" + km + " km.";
+        boolean died = changeHealth(-damage);
+
+        String msg = "Franklins uzvarēja ielu sacensībās: +" + money + "$, +" + km
+                + " km, -" + damage + " veselība.";
+        if (died) msg += " Veselība sasniedza 0 - visa nauda zaudēta, veselība atjaunota uz 100!";
+        return msg + " " + checkWantedAfterCrime();
     }
 }

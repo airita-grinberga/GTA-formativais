@@ -24,6 +24,10 @@ Programma izstrādāta izmantojot JOptionPane dialoglodziņus.
   - Aplaupīto veikalu skaits
   - Kurpju skaits veikalā
   - Iedzertais Ibumetīna daudzums
+* Meklēšanas līmenis (0-5 zvaigznes) katram varonim atsevišķi
+  - Pēc noziedzīgām darbībām ir nejauša iespēja, ka policija varoni pamanīs: sākot no 35%, palielinoties par 8 procentpunktiem par katru zvaigzni (maksimums 75%)
+  - Katra meklēšanas zvaigzne palielina nozieguma laikā saņemto kaitējumu par 15%
+  - Iespēja paslēpties no policijas un samazināt meklēšanas līmeni par 1-2 zvaigznēm vai dažreiz pilnībā to zaudēt; paslēpšanās iespēja samazinās, pieaugot zvaigžņu skaitam
 * Katra varoņa unikālie raksturojošie atribūti
   - _Franklins_ - uzvarēto ielu sacensību skaits
   - _Maikls_ - aplaupīto banku skaits
