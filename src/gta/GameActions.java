@@ -24,6 +24,7 @@ public class GameActions {
     private final JButton shoeBtn = new JButton("Aizbraukt uz kurpju veikalu");
     private final JButton ibuBtn = new JButton("Iedzert ibumetīnu");
     private final JButton specialBtn = new JButton("-");
+    private final JButton hideBtn = new JButton("Paslēpties no policijas");
     private final JButton logoutBtn = new JButton("Atslēgties");
     private JFrame frame;
 
@@ -60,12 +61,13 @@ public class GameActions {
         center.add(stats, BorderLayout.CENTER);
         center.add(message, BorderLayout.SOUTH);
 
-        JPanel buttons = new JPanel(new GridLayout(5, 1, 5, 5));
+        JPanel buttons = new JPanel(new GridLayout(6, 1, 5, 5));
         buttons.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
         buttons.add(robBtn);
         buttons.add(shoeBtn);
         buttons.add(ibuBtn);
         buttons.add(specialBtn);
+        buttons.add(hideBtn);
         buttons.add(logoutBtn);
 
         frame.add(top, BorderLayout.NORTH);
@@ -77,6 +79,7 @@ public class GameActions {
         shoeBtn.addActionListener(e -> act(current.driveToShoeStore()));
         ibuBtn.addActionListener(e -> act(current.takeIbuprofen()));
         specialBtn.addActionListener(e -> act(current.useSpecialAction()));
+        hideBtn.addActionListener(e -> act(current.hideFromCops()));
 
         logoutBtn.addActionListener(e -> logout());
 
@@ -120,9 +123,11 @@ public class GameActions {
 
     private void refresh() {
         CharacterTemplate c = current;
+        hideBtn.setEnabled(c.getWantedLevel() > 0);
         stats.setText("<html><table cellpadding='2'>"
                 + row("Nauda", c.getMoney() + "$")
                 + row("Veselība", c.getHealth() + " / 100")
+                + row("Meklēšanas līmenis", c.getWantedStarsDisplay())
                 + row("Nogalināti", String.valueOf(c.getKills()))
                 + row("Nobraukti km", String.valueOf(c.getKmDriven()))
                 + "<tr><td colspan='2'><hr></td></tr>"
@@ -142,5 +147,6 @@ public class GameActions {
         shoeBtn.setEnabled(on);
         ibuBtn.setEnabled(on);
         specialBtn.setEnabled(on);
+        hideBtn.setEnabled(on && current != null && current.getWantedLevel() > 0);
     }
 }

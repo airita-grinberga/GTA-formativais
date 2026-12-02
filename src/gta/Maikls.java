@@ -26,8 +26,13 @@ public class Maikls extends CharacterTemplate {
     @Override
     public String useSpecialAction() {
         int money = between(8000, 12000);
+        int damage = applyWantedDamage(between(12, 20));
         addMoney(money);
         banksRobbed++;
-        return "Maikls aplaupīja banku: +" + money + "$.";
+        boolean died = changeHealth(-damage);
+
+        String msg = "Maikls aplaupīja banku: +" + money + "$, -" + damage + " veselība.";
+        if (died) msg += " Veselība sasniedza 0 - visa nauda zaudēta, veselība atjaunota uz 100!";
+        return msg + " " + checkWantedAfterCrime();
     }
 }
