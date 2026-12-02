@@ -14,12 +14,6 @@ import javax.swing.SwingConstants;
 
 public class GrandTheftAutoV {
 	
-	static void GameActions() {
-		String choice;
-		String[] actions = {"...", "***", "Dzēst lietotāju", "Izrakstīties"}; // Darbības, ko lietotājs var veikt
-		
-	}
-	
 	static String LogIn() {
 		String p1, uname;
 		// Lauks lietotājvārda un paroles ievadei
@@ -79,17 +73,17 @@ public class GrandTheftAutoV {
 					uname = s.substring(s.indexOf("#")+1, s.length());
 						    
 					for(int i=0; i<userList.size(); i++) 
-						if(userList.get(i).getUsername().equals(uname) && userList.get(i).getPassword().equals(p1))
+						if(userList.get(i).getUsername().equals(uname) && userList.get(i).getPassword().equals(p1)) {
+							person = userList.get(i);
 							f = true;
-						    
+						}
 					if(f == false) 
 						JOptionPane.showMessageDialog(null, "Lietotājvārds un/vai parole nepareizi!", 
 								"Brīdinājums", JOptionPane.WARNING_MESSAGE);
 						    
 				} while(f == false);
-				GameActions();
+				GameActions.open(person, userList, fName);
 				break;
-						
 			case 1 :
 				// Lietotājs reģistrē jaunu kontu
 				person = new User();
@@ -146,8 +140,9 @@ public class GrandTheftAutoV {
 				person.setId(id);
 				userList.add(person);
 				id++;
-
-				GameActions();
+				
+				Serialization.Serialize(userList, fName);
+				GameActions.open(person, userList, fName);
 				break;
 						
 			case 2 :
@@ -174,6 +169,7 @@ public class GrandTheftAutoV {
 		
 		// Lietotāju datu serializācija
 		Serialization.Serialize(userList, fName);
-				
+
 	}
+
 }
