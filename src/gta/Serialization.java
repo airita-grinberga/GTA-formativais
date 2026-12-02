@@ -21,6 +21,7 @@ public class Serialization {
 		}
 	}
 	
+	@SuppressWarnings("unchecked")
 	static ArrayList<User> Deserialize(String fName) {
 		ArrayList<User> userList = new ArrayList<User>();
 		try {
