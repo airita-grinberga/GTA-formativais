@@ -84,7 +84,7 @@ public class GameActions {
         logoutBtn.addActionListener(e -> logout());
 
         setButtonsEnabled(false);
-        frame.setSize(480, 480);
+        frame.setSize(480, 500);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
     }
